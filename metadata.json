@@ -1,0 +1,6 @@
+{
+  "name": "Monad Habit Badges",
+  "description": "A clean, production-ready web app to connect wallet and earn onchain soulbound badges for completing daily/weekly crypto habits on Monad.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
