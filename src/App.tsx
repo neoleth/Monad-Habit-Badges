@@ -13,10 +13,11 @@ import { monadTestnet } from './config/wagmi';
 
 function AppContent() {
   const { address, isConnected, chain } = useAccount();
-  const { connectors, connect } = useConnect();
+  const { connectors, connect, error } = useConnect();
   const { disconnect } = useDisconnect();
   const { chains, switchChain } = useSwitchChain();
   const isWrongNetwork = isConnected && chain?.id !== monadTestnet.id;
+  const inIframe = window.self !== window.top;
 
   useEffect(() => {
     if (isWrongNetwork && switchChain) {
@@ -67,12 +68,19 @@ function AppContent() {
                 </div>
               </div>
             ) : (
-              <button
-                onClick={() => connect({ connector: connectors[0], chainId: monadTestnet.id })}
-                className="px-5 py-2.5 rounded-[12px] bg-[#836ef9] text-white text-[14px] font-semibold hover:opacity-90 transition-opacity border-none cursor-pointer"
-              >
-                Connect Wallet
-              </button>
+              <div className="flex items-center gap-3">
+                {error && (
+                  <span className="text-red-400 text-xs hidden sm:inline max-w-[200px] truncate" title={error.message}>
+                    {inIframe ? "Try opening in a new tab." : "Connection failed."}
+                  </span>
+                )}
+                <button
+                  onClick={() => connect({ connector: connectors[0], chainId: monadTestnet.id })}
+                  className="px-5 py-2.5 rounded-[12px] bg-[#836ef9] text-white text-[14px] font-semibold hover:opacity-90 transition-opacity border-none cursor-pointer"
+                >
+                  Connect Wallet
+                </button>
+              </div>
             )}
           </div>
         </div>
@@ -91,6 +99,13 @@ function AppContent() {
             <p className="text-[#a1a1aa] max-w-md mx-auto mb-8 text-lg">
               Connect your wallet to earn soulbound badges for completing daily and weekly tasks on the Monad network.
             </p>
+            {error && (
+              <div className="mb-6 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm max-w-md mx-auto">
+                {inIframe 
+                  ? "Wallet connection often fails inside embedded previews. Please open this app in a new tab using the button in the top right corner." 
+                  : error.message}
+              </div>
+            )}
             <button
               onClick={() => connect({ connector: connectors[0], chainId: monadTestnet.id })}
               className="px-8 py-3 rounded-[12px] bg-[#836ef9] text-white font-semibold hover:opacity-90 transition-opacity"
